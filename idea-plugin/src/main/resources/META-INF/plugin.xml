@@ -1,0 +1,41 @@
+<idea-plugin>
+  <id>com.github.sunhaipeng1016.branchcomposer</id>
+  <name>Branch Composer</name>
+  <version>0.4.0</version>
+  <vendor url="https://github.com/sunhaipeng1016">sunhaipeng1016</vendor>
+  <description><![CDATA[
+    <p>Branch Composer keeps an integration branch (e.g. <code>uat-master</code>) always equal to the baseline branch (e.g. <code>master</code>) plus an ordered checklist of merged feature branches.</p>
+    <p>Pick branches into the checklist and hit <b>Rebuild</b>: the plugin resets the target branch to the latest baseline, merges the selected branches in order with <code>--no-ff</code>, and pushes with <code>--force-with-lease</code>. Conflicts open IDEA's native merge tool, and the rebuild resumes automatically once they are resolved.</p>
+    <ul>
+      <li>Checklist-based branch management persisted in the repository, replayable from merge history</li>
+      <li>Automatic reuse of past conflict resolutions via git rerere</li>
+      <li>Remote target branch backed up before every rebuild</li>
+      <li>Works even when the target branch does not exist yet</li>
+    </ul>
+    <p>中文：维护 uat-master 始终等于 master + 有序合入清单的合并结果。勾选分支后一键重建，冲突交给 IDEA 原生合并工具，解决后自动续跑。</p>
+  ]]></description>
+  <change-notes><![CDATA[
+    0.4.0: Unified to a "checklist + rebuild" model - join, leave and restore all go through rebuild. UI reworked with native IDEA components (ActionToolbar, TableView, JBTabs, notification balloons).
+  ]]></change-notes>
+  <idea-version since-build="253" until-build="263.*"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>Git4Idea</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <projectService serviceImplementation="com.github.sunhaipeng1016.branchcomposer.plugin.BranchComposerSettings"/>
+    <projectService serviceImplementation="com.github.sunhaipeng1016.branchcomposer.plugin.BranchComposerService"/>
+    <toolWindow id="Branch Composer"
+                anchor="right"
+                factoryClass="com.github.sunhaipeng1016.branchcomposer.plugin.BranchComposerToolWindowFactory"/>
+    <notificationGroup id="Branch Composer" displayType="BALLOON"/>
+  </extensions>
+
+  <actions>
+    <action id="BranchComposer.ShowConflicts"
+            class="com.github.sunhaipeng1016.branchcomposer.plugin.ShowConflictsAction"
+            text="Branch Composer: 解决冲突"
+            description="强制刷新 VCS 后打开 IDEA 原生冲突解决界面">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>

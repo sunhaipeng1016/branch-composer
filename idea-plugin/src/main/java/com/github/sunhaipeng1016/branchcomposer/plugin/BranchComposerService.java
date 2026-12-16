@@ -68,7 +68,6 @@ public final class BranchComposerService {
     private static final String BACKUP_PREFIX = "refs/branchcomposer/backup";
     private static final int BACKUP_KEEP = 10;
     private static final int LONG_TIMEOUT_MS = 10 * 60 * 1000;
-    public static final String REQUIRED_TARGET = "uat-master";
     private static final Pattern MERGE_BRANCH =
             Pattern.compile("Merge (?:remote-tracking )?branch '([^']+)'");
 
@@ -637,10 +636,10 @@ public final class BranchComposerService {
         String remote = remote();
         String targetRef = remote + "/" + target;
 
-        if (!REQUIRED_TARGET.equals(target)) {
+        if (target.equals(base())) {
             return new MergeResult(Outcome.FAILED,
-                    "目标分支必须为 " + REQUIRED_TARGET + "（当前设置为 " + target + "）。\n"
-                            + "本插件基于基线分支重建该集成分支，功能分支不能作为目标，请在「设置」中改正后重试。");
+                    "目标分支不能与基线分支相同（当前均为 " + target + "）。\n"
+                            + "本插件基于基线分支重建目标集成分支，请在「设置」中把目标分支改为 uat-master / uat-main 之类的集成分支名后重试。");
         }
 
         if (mergeInProgress(root)) {

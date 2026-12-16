@@ -54,7 +54,7 @@ public class SettingsPanel extends JPanel {
     private void buildUi() {
         repoPathField.getEmptyText().setText("留空则自动使用当前项目仓库");
         baseBranchField.getEmptyText().setText("例如 master");
-        targetBranchField.getEmptyText().setText("必须为 uat-master");
+        targetBranchField.getEmptyText().setText("例如 uat-master / uat-main");
         remoteField.getEmptyText().setText("例如 origin");
         detectedRepoLabel.setCopyable(true);
 
@@ -69,7 +69,7 @@ public class SettingsPanel extends JPanel {
         detectedBox.add(redetectLink);
 
         JBLabel hint = new JBLabel("<html>仓库根目录、基线分支、远程名称会从当前项目自动检测，无需手动填写。<br>"
-                + "目标分支固定为 uat-master（基于基线分支重建的集成分支），功能分支不可作为目标。<br>"
+                + "目标分支是基于基线分支重建的集成分支（如 uat-master / uat-main），不能与基线分支相同，功能分支不可作为目标。<br>"
                 + "目标分支允许尚不存在：勾选分支后应用，插件会从基线分支自动创建并推送。<br>"
                 + "分支集合保存在 .git/branchcomposer-set，重建队列保存在 .git/branchcomposer-rebuild；"
                 + "重建前的目标分支会自动备份到 refs/branchcomposer/backup。<br>"
@@ -171,10 +171,10 @@ public class SettingsPanel extends JPanel {
             Messages.showWarningDialog(project, "基线分支、目标分支、远程名称都不能为空。", "Branch Composer");
             return;
         }
-        if (!BranchComposerService.REQUIRED_TARGET.equals(target)) {
+        if (target.equals(base)) {
             Messages.showWarningDialog(project,
-                    "目标分支必须是 " + BranchComposerService.REQUIRED_TARGET + "（当前填写：" + target + "）。\n"
-                            + "本插件基于基线分支重建该集成分支，功能分支不能作为目标，否则会误把功能分支当成 uat-master 重建。",
+                    "目标分支不能与基线分支相同（当前均为 " + target + "）。\n"
+                            + "本插件基于基线分支重建目标集成分支，请把目标分支改为 uat-master / uat-main 之类的集成分支名。",
                     "Branch Composer");
             return;
         }

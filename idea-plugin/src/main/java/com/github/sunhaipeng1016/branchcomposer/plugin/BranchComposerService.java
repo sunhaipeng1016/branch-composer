@@ -675,13 +675,16 @@ public final class BranchComposerService {
             boolean hasLocal = git.run("rev-parse", "--verify", "refs/heads/" + target).ok();
             boolean hasRemote = git.run("rev-parse", "--verify", targetRef).ok();
             String startPoint = hasRemote ? targetRef : remote + "/" + base();
+            // --no-track：git 默认会把新建分支的上游设为起点分支（基线分支），
+            // 之后裸 push/pull 或 IDE 按上游推送就会读写基线分支，必须禁止。
             Result checkout = hasLocal
                     ? git.run("checkout", target)
-                    : git.run("checkout", "-b", target, startPoint);
+                    : git.run("checkout", "--no-track", "-b", target, startPoint);
             if (!checkout.ok()) {
                 return new MergeResult(Outcome.FAILED, "切换到 " + target + " 失败：\n" + checkout.message());
             }
         }
+        fixUpstream(git, target, targetRef);
 
         if (!git.run("rev-parse", "--verify", targetRef).ok()) {
             return null;
@@ -700,6 +703,19 @@ public final class BranchComposerService {
             }
         }
         return null;
+    }
+
+    private void fixUpstream(GitExecutor git, String target, String targetRef) {
+        Result tracked = git.run("config", "branch." + target + ".merge");
+        if (tracked.ok() && ("refs/heads/" + target).equals(tracked.stdout.trim())) {
+            return;
+        }
+        // 上游缺失或指向了别的分支（如基线分支）：指向远程目标分支；远程目标尚不存在则直接解除跟踪。
+        if (git.run("rev-parse", "--verify", targetRef).ok()) {
+            git.run("branch", "--set-upstream-to=" + targetRef, target);
+        } else {
+            git.run("branch", "--unset-upstream", target);
+        }
     }
 
     private MergeResult detectRemoteDrift(GitExecutor git, Set<String> known) {

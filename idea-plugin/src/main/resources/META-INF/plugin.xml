@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>com.github.sunhaipeng1016.branchcomposer</id>
   <name>Branch Composer</name>
-  <version>0.4.1</version>
+  <version>0.4.2</version>
   <vendor url="https://github.com/sunhaipeng1016">sunhaipeng1016</vendor>
   <description><![CDATA[
     <p>Branch Composer keeps an integration branch (e.g. <code>uat-master</code>) always equal to the baseline branch (e.g. <code>master</code>) plus an ordered checklist of merged feature branches.</p>
@@ -15,6 +15,7 @@
     <p>中文：维护 uat-master 始终等于 master + 有序合入清单的合并结果。勾选分支后一键重建，冲突交给 IDEA 原生合并工具，解决后自动续跑。</p>
   ]]></description>
   <change-notes><![CDATA[
+    0.4.2: Critical fix - the target branch no longer tracks the baseline branch. Previously a newly created target branch inherited the baseline as its git upstream, so an IDE push/update could write rebuilt merges onto the baseline branch (e.g. main). The plugin now creates the target with --no-track and heals wrong upstream config on every rebuild.<br>
     0.4.1: Target integration branch is now fully configurable (e.g. uat-main when the baseline is main) - validation only requires the target to differ from the baseline branch.<br>
     0.4.0: Unified to a "checklist + rebuild" model - join, leave and restore all go through rebuild. UI reworked with native IDEA components (ActionToolbar, TableView, JBTabs, notification balloons).
   ]]></change-notes>

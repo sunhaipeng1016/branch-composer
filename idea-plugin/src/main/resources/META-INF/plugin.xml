@@ -1,20 +1,23 @@
 <idea-plugin>
   <id>com.github.sunhaipeng1016.branchcomposer</id>
   <name>Branch Composer</name>
-  <version>0.4.3</version>
+  <version>0.4.4</version>
   <vendor url="https://github.com/sunhaipeng1016">sunhaipeng1016</vendor>
   <description><![CDATA[
-    <p>Branch Composer keeps an integration branch (e.g. <code>uat-master</code>) always equal to the baseline branch (e.g. <code>master</code>) plus an ordered checklist of merged feature branches.</p>
+    <p><b>Branch Composer</b> keeps an integration branch (such as <code>uat-master</code> or <code>uat-main</code>) always equal to a baseline branch (<code>master</code>, <code>main</code>, ...) plus an ordered checklist of merged feature branches. Baseline and target branch names are fully configurable, so any branching model works.</p>
     <p>Pick branches into the checklist and hit <b>Rebuild</b>: the plugin resets the target branch to the latest baseline, merges the selected branches in order with <code>--no-ff</code>, and pushes with <code>--force-with-lease</code>. Conflicts open IDEA's native merge tool, and the rebuild resumes automatically once they are resolved.</p>
     <ul>
-      <li>Checklist-based branch management persisted in the repository, replayable from merge history</li>
+      <li>Fully configurable baseline / target branch names (e.g. <code>main</code> → <code>uat-main</code>)</li>
+      <li>Checklist persisted in the repository, replayable from merge history even for deleted branches</li>
       <li>Automatic reuse of past conflict resolutions via git rerere</li>
-      <li>Remote target branch backed up before every rebuild</li>
-      <li>Works even when the target branch does not exist yet</li>
+      <li>Remote target branch backed up before every rebuild for easy rollback</li>
+      <li>Works even when the target branch does not exist yet - it is created from the baseline on first rebuild</li>
+      <li>Merge history and commit log views refresh automatically, with full commit messages on hover</li>
     </ul>
-    <p>中文：维护 uat-master 始终等于 master + 有序合入清单的合并结果。勾选分支后一键重建，冲突交给 IDEA 原生合并工具，解决后自动续跑。</p>
+    <p>中文：维护集成分支（如 uat-master / uat-main）始终等于基线分支（master / main）+ 有序合入清单的合并结果。基线与目标分支名均可配置；勾选分支后一键重建，冲突交给 IDEA 原生合并工具，解决后自动续跑。</p>
   ]]></description>
   <change-notes><![CDATA[
+    0.4.4: Updated plugin description to reflect configurable branch names.<br>
     0.4.3: Merge history and commit log now refresh automatically when their tab is opened; full commit message is shown as a tooltip on hover when the subject column is truncated.<br>
     0.4.2: Critical fix - the target branch no longer tracks the baseline branch. Previously a newly created target branch inherited the baseline as its git upstream, so an IDE push/update could write rebuilt merges onto the baseline branch (e.g. main). The plugin now creates the target with --no-track and heals wrong upstream config on every rebuild.<br>
     0.4.1: Target integration branch is now fully configurable (e.g. uat-main when the baseline is main) - validation only requires the target to differ from the baseline branch.<br>

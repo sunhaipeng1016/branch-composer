@@ -23,7 +23,9 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.table.TableCellRenderer;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
@@ -125,6 +127,15 @@ public class TaskPanel extends JPanel {
         table.setFillsViewportHeight(true);
         table.getTableHeader().setReorderingAllowed(false);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_LAST_COLUMN);
+        TableCellRenderer defaultRenderer = table.getDefaultRenderer(Object.class);
+        table.setDefaultRenderer(Object.class, (t, value, isSelected, hasFocus, row, column) -> {
+            Component c = defaultRenderer.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, column);
+            if (c instanceof javax.swing.JComponent) {
+                String text = value == null ? "" : value.toString();
+                ((javax.swing.JComponent) c).setToolTipText(text.isEmpty() ? null : text);
+            }
+            return c;
+        });
     }
 
     public void refresh() {

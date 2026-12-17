@@ -8,6 +8,7 @@ import com.intellij.ui.content.ContentFactory;
 import com.intellij.ui.tabs.JBTabs;
 import com.intellij.ui.tabs.JBTabsFactory;
 import com.intellij.ui.tabs.TabInfo;
+import com.intellij.ui.tabs.TabsListener;
 import com.github.sunhaipeng1016.branchcomposer.plugin.ui.AuditPanel;
 import com.github.sunhaipeng1016.branchcomposer.plugin.ui.BranchListPanel;
 import com.github.sunhaipeng1016.branchcomposer.plugin.ui.SettingsPanel;
@@ -37,6 +38,20 @@ public class BranchComposerToolWindowFactory implements ToolWindowFactory {
         addTab(tabs, "提交记录", auditPanel);
         addTab(tabs, "设置", settingsPanel);
         tabs.select(branchTab, false);
+        tabs.addListener(new TabsListener() {
+            @Override
+            public void selectionChanged(TabInfo oldSelection, TabInfo newSelection) {
+                if (newSelection == null) {
+                    return;
+                }
+                JComponent component = newSelection.getComponent();
+                if (component instanceof TaskPanel) {
+                    ((TaskPanel) component).refresh();
+                } else if (component instanceof AuditPanel) {
+                    ((AuditPanel) component).refresh();
+                }
+            }
+        });
 
         Content content = ContentFactory.getInstance()
                 .createContent(tabs.getComponent(), "Branch Composer", false);

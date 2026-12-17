@@ -14,7 +14,15 @@
       <li>Works even when the target branch does not exist yet - it is created from the baseline on first rebuild</li>
       <li>Merge history and commit log views refresh automatically, with full commit messages on hover</li>
     </ul>
-    <p>中文：维护集成分支（如 uat-master / uat-main）始终等于基线分支（master / main）+ 有序合入清单的合并结果。基线与目标分支名均可配置；勾选分支后一键重建，冲突交给 IDEA 原生合并工具，解决后自动续跑。</p>
+    <h3>How it works</h3>
+    <ol>
+      <li>Configure the repository root, baseline branch, target branch and remote - all auto-detected from the current project.</li>
+      <li>Tick the branches that should be in the integration branch, then click <b>Apply &amp; Rebuild</b>.</li>
+      <li>The plugin backs up the remote target branch, resets it to the latest baseline, merges each branch in order (<code>--no-ff</code>), and pushes with <code>--force-with-lease</code>.</li>
+      <li>On conflict, IDEA's native merge tool opens automatically; after resolving, the rebuild resumes and finishes the remaining branches.</li>
+    </ol>
+    <p>Past conflict resolutions are reused automatically (git rerere), so the same conflict never blocks you twice. Every rebuild is backed up to <code>refs/branchcomposer/backup</code> for easy rollback.</p>
+    <p>中文：维护集成分支（如 uat-master / uat-main）始终等于基线分支（master / main）+ 有序合入清单的合并结果。基线与目标分支名均可配置；勾选分支后一键重建，冲突交给 IDEA 原生合并工具，解决后自动续跑，历史冲突解决方案自动复用，每次重建前自动备份、可随时回滚。</p>
   ]]></description>
   <change-notes><![CDATA[
     0.4.4: Updated plugin description to reflect configurable branch names.<br>
